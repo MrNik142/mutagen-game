@@ -554,7 +554,7 @@ dialog.report-open{width:min(94vw,690px)}
   <div id="events" class="sr-only" role="status" aria-live="polite"></div>
   <div id="team-health" class="sr-only" aria-label="Здоровье отряда"></div>
 </section>
-<footer><a id="download" href="./mutagen-fresh.html" download="mutagen-fresh.html">Скачать HTML</a></footer>
+<footer><a id="download" href="./index.html" download="index.html">Скачать HTML</a></footer>
 </main>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><strong class="tree-balance" id="tree-balance" hidden></strong><button id="close" aria-label="Закрыть">×</button></div><div class="dialog-body" id="dialog-body"></div></dialog>
 <dialog class="route-dialog" id="route-menu" aria-labelledby="route-title" aria-describedby="route-auto">
@@ -600,7 +600,7 @@ const hangar = hangarArt.getContext('2d');
 const W = arena.width, H = arena.height;
 hangar.scale(hangarArt.width/W,hangarArt.height/H);
 hangar.imageSmoothingQuality='high';
-const KEY = 'mutagen-shuttle-fresh-v1';
+const KEY = 'mutagen-shuttle-v1';
 const {musicMuted,effectsMuted,musicVolume,effectsVolume,...savedGame}=readSave();
 const state = {mutagen:0,rate:0,slow:0,vitality:0,power:0,unlocked:1,loot:false,equipped:false,
   tankUnlocked:false,tankActive:false,guard:0,taunt:0,balanceVersion:0,recruited:{},activeHeroes:{},missionTiers:{},bossLoot:{},gear:{},victories:[],...savedGame,
