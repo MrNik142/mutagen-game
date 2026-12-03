@@ -432,7 +432,7 @@ dialog.report-open{width:min(94vw,690px)}
   body:not(.in-mission){grid-template-rows:auto minmax(0,1fr)}
   body>header{position:relative;inset:auto;padding-block:4px;background:#0a0d16}
   header .ship{display:none}
-  .hangar-wrap{width:min(100cqw,275cqh)}
+  .hangar-wrap{width:min(100cqw,228.57cqh)}
   dialog[open]{max-height:calc(min(100dvh,var(--tg-viewport-stable-height,100dvh)) - var(--safe-top) - var(--safe-bottom) - 8px)}
   .map-open .dialog-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;padding:10px 12px}
   .difficulty{gap:5px}
@@ -516,6 +516,12 @@ dialog.report-open{width:min(94vw,690px)}
  .limbs ul>li::before{left:-15px;width:14px;height:28px}
  .limbs ul>li:first-child::before{border-left:2px solid #627a8d}
  .limbs ul>li::after{left:-15px;top:29px}
+}
+
+/* Fit the game to Telegram's visible viewport, including its half-height sheet. */
+.telegram-miniapp{
+  height:min(100dvh,var(--tg-viewport-height,100dvh));
+  min-height:0;
 }
 </style>
 </head>
