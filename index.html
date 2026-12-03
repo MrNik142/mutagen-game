@@ -523,6 +523,59 @@ dialog.report-open{width:min(94vw,690px)}
   height:min(100dvh,var(--tg-viewport-height,100dvh));
   min-height:0;
 }
+
+@media (max-width:620px), (max-width:960px) and (max-height:530px), (pointer:coarse) and (max-height:600px){
+  body>header h1{font-size:clamp(1rem,2.7vw,1.2rem);letter-spacing:.045em}
+}
+@media (max-height:530px) and (orientation:landscape){
+  body>header{padding:1px clamp(10px,2vw,18px)}
+  body>header .money{padding:5px 8px;font-size:.81rem}
+}
+.tree-back{display:none}
+@media (max-width:620px), (max-width:960px) and (max-height:530px), (pointer:coarse) and (max-height:600px){
+  #dialog.tree-open{
+    width:min(780px,100%);height:100dvh;
+    max-width:calc(100% - var(--safe-left) - var(--safe-right) - 8px);
+  }
+  #dialog.tree-open .dialog-head{min-height:44px;padding:3px 9px;gap:8px}
+  #dialog.tree-open .dialog-head h2{font-size:1rem}
+  #dialog.tree-open .tree-balance{font-size:.77rem}
+  #dialog.tree-open .dialog-body{
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);overflow:hidden;
+  }
+  .tree-open .tree-tabs{
+    grid-column:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:4px;padding:4px 7px;
+  }
+  .tree-open .tree-tab{min-width:0;gap:3px;font-size:clamp(.65rem,2.1vw,.8rem);min-height:44px}
+  .tree-open .tree-tab img{width:20px;height:20px}
+  .tree-open .tree-scroll{max-height:none;min-height:0;padding:0;overflow:auto;scrollbar-gutter:auto}
+  .tree-open .talent-school header{display:flex;flex-wrap:wrap;gap:4px 8px;padding:4px 7px}
+  .tree-open .talent-school header nav{flex:1 1 270px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .tree-open .talent-school header nav button{min-height:38px;min-width:0;padding:3px;font-size:.72rem;overflow-wrap:anywhere}
+  .tree-open .talent-school .root-hero{min-height:40px}
+  .tree-open .talent-map{padding:8px 8px 16px;overflow:visible}
+  .tree-open .limbs{width:100%;min-width:0;max-width:36rem;margin:auto}
+  .tree-open .limbs li{display:block;min-height:0;padding:3px 0}
+  .tree-open .limbs .tree-node{width:100%;min-height:44px;padding:5px 8px;grid-template-columns:26px minmax(0,1fr) auto;column-gap:7px}
+  .tree-open .limbs .tree-node img{grid-row:auto;width:25px;height:25px}
+  .tree-open .limbs .tree-node small{text-align:right}
+  .tree-open .limbs ul{padding-left:12px;margin-left:6px}
+  .tree-open .limbs ul::before{display:none}
+  .tree-open .limbs ul>li::before{left:-12px;width:11px;height:25px}
+  .tree-open .limbs ul>li:first-child::before{border-left:2px solid #627a8d}
+  .tree-open .limbs ul>li::after{left:-12px;top:27px}
+  .tree-open .tree-detail{display:none}
+  .tree-open .tree-detail.is-open{
+    display:grid;position:absolute;inset:0;z-index:3;align-content:start;
+    grid-template-columns:42px minmax(0,1fr);gap:10px;padding:10px 12px;
+    overflow:auto;background:#161c2d;border:0;
+  }
+  .tree-open .tree-detail.is-open>img{width:42px;height:42px}
+  .tree-open .dialog-body:has(.tree-detail.is-open)>:is(.tree-scroll,.tree-tabs){visibility:hidden}
+  .tree-open .tree-back{display:block;grid-column:1/-1;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -4786,8 +4839,9 @@ function nodeDetail(){
   return '<strong>'+node.name+' · '+rank(key)+'/'+node.max+'</strong><p>'+node.description+'</p>'+preview+'<button data-upgrade="'+key+
     '" class="primary" '+(max||gate||state.mutagen<cost(key)?'disabled':'')+'>'+text+'</button>';
 }
-function showTree(){
+function showTree(detail){
   const body=get('dialog-body');
+  detail??=Boolean(get('dialog').open&&body.querySelector('.tree-detail.is-open'));
   const previousGraph=body.querySelector('.tree-scroll');
   const scrollLeft=previousGraph?.scrollLeft||0;
   const scrollTop=previousGraph?.scrollTop||0;
@@ -4800,7 +4854,8 @@ function showTree(){
     '" aria-pressed="'+(role===selected)+'">'+treeArtwork(role)+'<span>'+hero.name+'</span></button>').join('');
   show('Дерево экипажа','<nav class="tree-tabs" aria-label="Ветки героев">'+tabs+'</nav>'+
     '<div class="tree-scroll"><div class="tree-graph tree-graph-selected">'+
-    branchMarkup([selected,heroData[selected]])+'</div></div><div class="tree-detail">'+
+    branchMarkup([selected,heroData[selected]])+'</div></div><div class="tree-detail'+(detail?' is-open':'')+'">'+
+    '<button type="button" class="tree-back" data-tree-back>← К ветке</button>'+
     treeArtwork(selectedNode)+'<div class="tree-node-copy">'+nodeDetail()+'</div></div>');
   const graph=body.querySelector('.tree-scroll');
   if(graph){
@@ -5441,20 +5496,23 @@ document.addEventListener('click',event=>{
   if(button.dataset.panel) showPanel(button.dataset.panel);
   if(button.hasAttribute('data-spin-slot')) spinHangarSlot();
   if(button.dataset.profile) showHeroProfile(button.dataset.profile);
+  if(button.hasAttribute('data-tree-back')){
+    showTree(false);
+    get('dialog-body').querySelector('.tree-node[aria-pressed=true]')?.focus({preventScroll:true});
+  }
   if(button.dataset.specialty){
     selectedNode=button.dataset.specialty;
-    showTree();
+    showTree(false);
     get('dialog-body').querySelector('[data-specialty="'+selectedNode+'"]')?.focus({preventScroll:true});
   }
   if(button.dataset.node) {
     selectedNode=button.dataset.node;
     const selector=button.classList.contains('tree-tab')?'.tree-tab':'.tree-node';
-    showTree();
+    showTree(selector==='.tree-node');
     const body=get('dialog-body');
-    body.querySelector(selector+'[data-node="'+selectedNode+'"]')?.focus({preventScroll:true});
-    if(selector==='.tree-node'&&globalThis.matchMedia?.('(pointer: coarse) and (orientation: portrait), (max-width: 540px) and (orientation: portrait)').matches){
-      body.querySelector('.tree-detail')?.scrollIntoView({block:'nearest'});
-    }
+    const back=body.querySelector('.tree-detail.is-open .tree-back');
+    const focusTarget=back?.getClientRects().length?back:body.querySelector(selector+'[data-node="'+selectedNode+'"]');
+    focusTarget?.focus({preventScroll:true});
   }
   if(button.dataset.upgrade) {
     const key=button.dataset.upgrade, upgrade=upgrades[key];
@@ -5464,7 +5522,9 @@ document.addEventListener('click',event=>{
       save();
       showTree();
       const body=get('dialog-body');
-      const next=body.querySelector('[data-upgrade]:not(:disabled)')||body.querySelector('.tree-node[aria-pressed=true]');
+      const back=body.querySelector('.tree-detail.is-open .tree-back');
+      const next=body.querySelector('[data-upgrade]:not(:disabled)')||
+        (back?.getClientRects().length?back:body.querySelector('.tree-node[aria-pressed=true]'));
       next?.focus({preventScroll:true});
     }
   }
